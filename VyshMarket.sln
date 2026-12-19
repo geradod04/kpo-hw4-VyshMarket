@@ -1,0 +1,40 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.31903.59
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Common", "Common\Common.csproj", "{0DD50CDC-0808-4692-AC19-DC4183BEA44C}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Gateway", "Gateway\Gateway.csproj", "{89424975-A1FC-4D14-A587-D1DC2A11BC4E}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Orders", "Orders\Orders.csproj", "{FB7654A4-A760-46D3-9E09-8AE73AEAA266}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Payments", "Payments\Payments.csproj", "{73EEECEF-6145-4228-8059-4CE3C308B87D}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{0DD50CDC-0808-4692-AC19-DC4183BEA44C}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{0DD50CDC-0808-4692-AC19-DC4183BEA44C}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{0DD50CDC-0808-4692-AC19-DC4183BEA44C}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{0DD50CDC-0808-4692-AC19-DC4183BEA44C}.Release|Any CPU.Build.0 = Release|Any CPU
+		{89424975-A1FC-4D14-A587-D1DC2A11BC4E}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{89424975-A1FC-4D14-A587-D1DC2A11BC4E}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{89424975-A1FC-4D14-A587-D1DC2A11BC4E}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{89424975-A1FC-4D14-A587-D1DC2A11BC4E}.Release|Any CPU.Build.0 = Release|Any CPU
+		{FB7654A4-A760-46D3-9E09-8AE73AEAA266}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{FB7654A4-A760-46D3-9E09-8AE73AEAA266}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{FB7654A4-A760-46D3-9E09-8AE73AEAA266}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{FB7654A4-A760-46D3-9E09-8AE73AEAA266}.Release|Any CPU.Build.0 = Release|Any CPU
+		{73EEECEF-6145-4228-8059-4CE3C308B87D}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{73EEECEF-6145-4228-8059-4CE3C308B87D}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{73EEECEF-6145-4228-8059-4CE3C308B87D}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{73EEECEF-6145-4228-8059-4CE3C308B87D}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+EndGlobal

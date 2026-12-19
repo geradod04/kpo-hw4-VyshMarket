@@ -1,0 +1,252 @@
+{
+  "info": {
+    "name": "ВышМаркет",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://127.0.0.1:8080"
+    },
+    {
+      "key": "user_id",
+      "value": "1"
+    },
+    {
+      "key": "id",
+      "value": ""
+    },
+    {
+      "key": "tries",
+      "value": "0"
+    }
+  ],
+  "item": [
+    {
+      "name": "01 • Создать счёт для нового пользователя",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/accounts?user_id={{user_id}}"
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.collectionVariables.set(\"user_id\", String(Date.now()));"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "02 • Проверить ограничение на второй счёт",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/accounts?user_id={{user_id}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 409\", () => pm.response.to.have.status(409));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "03 • Пополнить на 100 рублей",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/accounts/top-up?user_id={{user_id}}",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"amount\": 10000\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"100 рублей\", () => pm.expect(pm.response.json().balance).to.eql(10000));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "04 • Заказать на 30 рублей",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/orders?user_id={{user_id}}",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"description\": \"Кружка\",\n  \"amount\": 3000\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 202\", () => pm.response.to.have.status(202));",
+              "pm.collectionVariables.set(\"id\", pm.response.json().id);",
+              "pm.collectionVariables.set(\"tries\", \"0\");",
+              "pm.test(\"Заказ принят\", () => pm.expect(pm.response.json().status).to.eql(\"NEW\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "05 • Дождаться FINISHED",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/orders/{{id}}?user_id={{user_id}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "const order = pm.response.json();",
+              "const tries = Number(pm.collectionVariables.get(\"tries\"));",
+              "if (order.status === \"NEW\" && tries < 40) {",
+              "    pm.collectionVariables.set(\"tries\", String(tries + 1));",
+              "    setTimeout(() => pm.execution.setNextRequest(pm.info.requestName), 300);",
+              "} else {",
+              "    pm.test(\"Конечный статус\", () => pm.expect(order.status).to.eql(\"FINISHED\"));",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "06 • Заказать на 80 рублей",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/orders?user_id={{user_id}}",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"description\": \"Шарф\",\n  \"amount\": 8000\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 202\", () => pm.response.to.have.status(202));",
+              "pm.collectionVariables.set(\"id\", pm.response.json().id);",
+              "pm.collectionVariables.set(\"tries\", \"0\");",
+              "pm.test(\"Заказ принят\", () => pm.expect(pm.response.json().status).to.eql(\"NEW\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "07 • Дождаться CANCELLED",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/orders/{{id}}?user_id={{user_id}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "const order = pm.response.json();",
+              "const tries = Number(pm.collectionVariables.get(\"tries\"));",
+              "if (order.status === \"NEW\" && tries < 40) {",
+              "    pm.collectionVariables.set(\"tries\", String(tries + 1));",
+              "    setTimeout(() => pm.execution.setNextRequest(pm.info.requestName), 300);",
+              "} else {",
+              "    pm.test(\"Конечный статус\", () => pm.expect(order.status).to.eql(\"CANCELLED\"));",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "08 • Получить оба заказа",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/orders?user_id={{user_id}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Два заказа\", () => pm.expect(pm.response.json()).to.have.lengthOf(2));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "09 • Проверить остаток",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/accounts?user_id={{user_id}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Осталось 70 рублей\", () => pm.expect(pm.response.json().balance).to.eql(7000));"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

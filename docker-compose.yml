@@ -1,0 +1,53 @@
+services:
+  redis:
+    image: redis:7.2-alpine
+    command: ["redis-server", "--appendonly", "yes", "--appendfsync", "always"]
+    volumes:
+      - messages:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 2s
+      timeout: 2s
+      retries: 20
+
+  orders:
+    build:
+      context: .
+      dockerfile: Orders/Dockerfile
+    environment:
+      DB_PATH: /data/orders.db
+      REDIS: redis:6379
+    volumes:
+      - orders-data:/data
+    depends_on:
+      redis:
+        condition: service_healthy
+
+  payments:
+    build:
+      context: .
+      dockerfile: Payments/Dockerfile
+    environment:
+      DB_PATH: /data/payments.db
+      REDIS: redis:6379
+    volumes:
+      - payments-data:/data
+    depends_on:
+      redis:
+        condition: service_healthy
+
+  gateway:
+    build:
+      context: .
+      dockerfile: Gateway/Dockerfile
+    environment:
+      ReverseProxy__Clusters__orders__Destinations__service__Address: http://orders:8080/
+      ReverseProxy__Clusters__payments__Destinations__service__Address: http://payments:8080/
+    ports:
+      - "127.0.0.1:8080:8080"
+    depends_on: [orders, payments]
+
+volumes:
+  messages:
+  orders-data:
+  payments-data:

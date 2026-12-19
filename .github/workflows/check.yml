@@ -1,0 +1,18 @@
+name: Integration
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker compose up -d --build
+      - run: curl -fsS --retry 30 --retry-all-errors --retry-delay 1 "http://127.0.0.1:8080/orders?user_id=1"
+      - run: curl -fsS --retry 30 --retry-all-errors --retry-delay 1 -X POST "http://127.0.0.1:8080/accounts?user_id=1"
+      - run: python3 tests/check.py --duplicates --restart
+      - if: failure()
+        run: docker compose logs --tail 100
+      - if: always()
+        run: docker compose down
